@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budgets / overview / charts harness</title>
+<style>
+  :root { --card:#ffffff; --line:#e3e7ec; --line-strong:#cfd8e3; --fg:#1b2430; --muted:#5d6b7a;
+          --accent:#2f6f6a; --wash:#f5f7f9; --field:#fff; --danger:#b23a2e; --danger-wash:#fdf1ef; --ok:#2f6f6a; }
+  body { margin:0; padding:16px; background:#eef1f4; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:#1b2430; }
+  main { max-width:1100px; margin:0 auto; display:grid; gap:16px; }
+  @media (min-width:900px){ main { grid-template-columns: 1fr 1fr; align-items:start; } #charts { grid-column: 1 / -1; } }
+  #status { font:12px ui-monospace,monospace; color:#5d6b7a; }
+</style>
+</head>
+<body>
+<main>
+  <section id="overview"></section>
+  <section id="budgets"></section>
+  <section id="charts"></section>
+  <p id="status" data-testid="harness-status">ready</p>
+</main>
+<script src="../app/js/charts.js"></script>
+<script src="../app/js/budgets.js"></script>
+<script src="../app/js/overview.js"></script>
+<script>
+(function () {
+  var errors = [];
+  window.addEventListener('error', function (e) { errors.push(String(e.message)); });
+  var month = '2026-11';
+  var state = {
+    settings: { currency: 'USD' },
+    categories: [
+      { id: 'pay', name: 'Salary', kind: 'income', color: '#7f8f36' },
+      { id: 'rent', name: 'Rent', kind: 'expense', color: '#3f78ab' },
+      { id: 'food', name: 'Groceries', kind: 'expense', color: '#2f6f6a' },
+      { id: 'fun', name: 'Eating out', kind: 'expense', color: '#6d5aa0' },
+      { id: 'fuel', name: 'Fuel', kind: 'expense', color: '#c07f2c' },
+      { id: 'util', name: 'Utilities', kind: 'expense', color: '#bf5748' }
+    ],
+    budgets: { '2026-11': { rent: 1450, food: 420, fun: 180, fuel: 160, util: 240 } },
+    transactions: [
+      { id: 'a1', type: 'income', amount: 3950, date: '2026-11-01', categoryId: 'pay', note: 'Salary' },
+      { id: 'a2', type: 'expense', amount: 1450, date: '2026-11-02', categoryId: 'rent' },
+      { id: 'a3', type: 'expense', amount: 184.2, date: '2026-11-04', categoryId: 'food' },
+      { id: 'a4', type: 'expense', amount: 96.5, date: '2026-11-06', categoryId: 'food' },
+      { id: 'a5', type: 'expense', amount: 142, date: '2026-11-08', categoryId: 'fun' },
+      { id: 'a6', type: 'expense', amount: 120, date: '2026-11-09', categoryId: 'util' },
+      { id: 'a7', type: 'expense', amount: 64.3, date: '2026-11-11', categoryId: 'fuel' },
+      { id: 'a8', type: 'expense', amount: 88, date: '2026-11-14', categoryId: 'food' },
+      { id: 'a9', type: 'expense', amount: 46.9, date: '2026-11-16', categoryId: 'fun' },
+      { id: 'a10', type: 'income', amount: 3950, date: '2026-10-01', categoryId: 'pay' },
+      { id: 'a11', type: 'expense', amount: 1450, date: '2026-10-02', categoryId: 'rent' },
+      { id: 'a12', type: 'expense', amount: 402.1, date: '2026-10-12', categoryId: 'food' },
+      { id: 'a13', type: 'expense', amount: 210, date: '2026-10-15', categoryId: 'fun' },
+      { id: 'a14', type: 'expense', amount: 150, date: '2026-10-20', categoryId: 'util' },
+      { id: 'a15', type: 'income', amount: 3800, date: '2026-09-01', categoryId: 'pay' },
+      { id: 'a16', type: 'expense', amount: 1450, date: '2026-09-02', categoryId: 'rent' },
+      { id: 'a17', type: 'expense', amount: 388, date: '2026-09-11', categoryId: 'food' },
+      { id: 'a18', type: 'income', amount: 3800, date: '2026-08-01', categoryId: 'pay' },
+      { id: 'a19', type: 'expense', amount: 1450, date: '2026-08-02', categoryId: 'rent' },
+      { id: 'a20', type: 'expense', amount: 410, date: '2026-08-13', categoryId: 'food' }
+    ]
+  };
+  // same shape as the app's real store: AHB.core.readState / subscribe / saveState
+  var subs = [];
+  window.AHB = { core: {
+    readState: function () { return state; },
+    subscribe: function (fn) { subs.push(fn); return function () { subs = subs.filter(function (f) { return f !== fn; }); }; },
+    saveState: function (s) { state = s; subs.forEach(function (f) { f({ source: 'data' }); }); }
+  } };
+  var opts = { month: month, currency: 'USD' };
+  Charts.mount(document.getElementById('charts'), opts);
+  Overview.mount(document.getElementById('overview'), opts);
+  Budgets.mount(document.getElementById('budgets'), opts);
+
+  window.__harness = {
+    add: function (amount, categoryId) {
+      state.transactions.push({ id: 'new-' + state.transactions.length, type: 'expense', amount: amount, date: month + '-20', categoryId: categoryId });
+      window.dispatchEvent(new CustomEvent('ahb:changed', { detail: { source: 'transactions' } }));
+    },
+    del: function (id) {
+      state.transactions = state.transactions.filter(function (t) { return t.id !== id; });
+      window.dispatchEvent(new CustomEvent('ahb:changed', { detail: { source: 'transactions' } }));
+    },
+    state: state,
+    errors: errors
+  };
+
+  var q = new URLSearchParams(location.search);
+  if (q.get('scenario') === 'charts-only') {
+    document.getElementById('overview').remove();
+    document.getElementById('budgets').remove();
+    document.querySelector('main').style.gridTemplateColumns = '1fr';
+  }
+  if (q.get('scenario') === 'changed') {
+    state.transactions.push({ id: 'n1', type: 'expense', amount: 95, date: month + '-20', categoryId: 'fuel' });
+    state.transactions = state.transactions.filter(function (t) { return t.id !== 'a6'; });
+    window.dispatchEvent(new CustomEvent('budget:change'));
+  }
+  if (q.get('scenario') === 'empty') {
+    state.transactions = [];
+    window.dispatchEvent(new CustomEvent('budget:change'));
+  }
+  setTimeout(function () {
+    document.getElementById('status').textContent = 'errors: ' + (errors.length ? errors.join(' | ') : 'none') +
+      ' | rows: ' + document.querySelectorAll('[data-testid=budget-row]').length +
+      ' | svgs: ' + document.querySelectorAll('svg[data-testid^=chart-]').length;
+  }, 300);
+})();
+</script>
+</body>
+</html>
