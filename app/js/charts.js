@@ -395,7 +395,7 @@
       var bw = clamp((row.budget / max) * plotW, 0, plotW);
       var sw = clamp((row.spent / max) * plotW, 0, plotW);
       var col = row.status === 'over' ? SPEND_COLOR : (row.status === 'no budget' ? '#8c99a6' : '#2f6f6a');
-      var lab = row.label.length > 12 ? row.label.slice(0, 11) + '\u2026' : row.label;
+      var lab = row.label.length > 11 ? row.label.slice(0, 10) + '\u2026' : row.label;
       parts.push('<text x="' + (padL - 8) + '" y="' + (y + 12) + '" text-anchor="end" class="bbc-label">' + esc(lab) + '</text>');
       parts.push('<rect x="' + padL + '" y="' + (y + 2) + '" width="' + r2(plotW) + '" height="5" rx="2.5" fill="var(--line, #edf1f5)"/>');
       parts.push('<rect x="' + padL + '" y="' + (y + 2) + '" width="' + r2(bw) + '" height="5" rx="2.5" fill="var(--line-strong, #cfd8e3)"><title>' +
@@ -505,7 +505,7 @@
     '.bbc-svg text{font-family:inherit}',
     '.bbc-label{font-size:13px;fill:var(--fg,#1b2430)}',
     '.bbc-axis{font-size:12.5px;fill:var(--muted,#5d6b7a)}',
-    '.bbc-figure{font-size:13px;fill:var(--fg,#1b2430);font-variant-numeric:tabular-nums}',
+    '.bbc-figure{font-size:14px;fill:var(--fg,#1b2430);font-variant-numeric:tabular-nums}',
     '.bbc-total{font-size:23px;font-weight:700;fill:var(--fg,#1b2430)}',
     '.bbc-cap{font-size:12.5px;fill:var(--muted,#5d6b7a)}',
     '.bbc-legend{list-style:none;margin:10px auto 0;padding:0;display:grid;gap:5px;grid-template-columns:1fr;max-width:520px}',
