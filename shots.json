@@ -1,5 +1,6 @@
 [
-  { "file": "1-recipes.jpg", "path": "#/", "viewport": { "width": 1280, "height": 800 } },
-  { "file": "2-recipe.jpg", "path": "#/recipe/lemon-chickpea-pasta", "viewport": { "width": 1280, "height": 800 } },
-  { "file": "3-recipe-phone.jpg", "path": "#/recipe/black-bean-tacos", "viewport": { "width": 390, "height": 844 } }
+  { "file": "1-overview.png", "path": "#/overview", "label": "cover: the month at a glance, its figures and the start of the spending chart", "viewport": { "width": 1280, "height": 800 } },
+  { "file": "2-transactions-budgets.png", "path": "#/transactions", "label": "the ledger with search and filters, beside per-category budget progress", "viewport": { "width": 1280, "height": 800 } },
+  { "file": "3-goals-saving.png", "path": "#/goals", "label": "savings goals with their progress", "viewport": { "width": 1280, "height": 800 } },
+  { "file": "4-phone-overview.png", "path": "#/overview", "label": "the phone layout at 390 x 844", "viewport": { "width": 390, "height": 844 } }
 ]
