@@ -1,5 +1,10 @@
+# run outputs and the local kit copy (never committed)
 out/
 out2/
-node_modules/
+.scratch/
+
+# transcripts bundle, if one is made in here
 *.tar.gz
+
+node_modules/
 .DS_Store
