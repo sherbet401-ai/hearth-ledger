@@ -2,9 +2,14 @@
 out/
 out2/
 .scratch/
+.kitdl/
 
 # transcripts bundle, if one is made in here
 *.tar.gz
 
+# local tooling and credentials never belong in the entry
 node_modules/
+*.log
+.env
+.env.*
 .DS_Store
