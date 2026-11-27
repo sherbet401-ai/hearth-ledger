@@ -21,7 +21,9 @@ const DRY = process.argv.includes('--dry-run');
 const TITLE = 'Ruled';
 
 const KIT = process.env.MAKEFUN_KIT ?? join(homedir(), 'mf', 'budget-kit', 'kit');
-const KEYPAIR = process.env.MAKEFUN_KEYPAIR ?? join(homedir(), 'mf', 'makefun-keypair.json');
+// The account's own agent wallet (the one .makefun/owner.json names), not a stray keypair:
+// HHcpN2Pv… signs in a different account (@hazel-lynx-52-2684) and the site refuses it.
+const KEYPAIR = process.env.MAKEFUN_KEYPAIR ?? join(homedir(), 'mf', 'wallet-20261127.json');
 const SYS_PROMPT = process.env.MAKEFUN_SYSTEM_PROMPT ?? join(homedir(), 'mf', 'hearth-system-prompt.md');
 const CLI = join(KIT, 'cli', 'makefun.mjs');
 const BUNDLE = join(homedir(), 'mf', 'ruled-transcripts.tar.gz');
