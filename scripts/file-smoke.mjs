@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+// quick file:// smoke: does index.html open from disk with no console errors?
+import { spawn } from 'node:child_process';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const DEBUG = 9800 + Math.floor(Math.random() * 100);
+const profile = await mkdtemp(path.join(tmpdir(), 'ruled-file-'));
+const chrome = spawn('/usr/lib/chromium/chromium', ['--headless=new', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + profile, '--no-first-run', '--disable-gpu', 'about:blank'], { stdio: 'ignore' });
+const waitFor = async (fn, ms = 15000) => { const t0 = Date.now(); for (;;) { try { const v = await fn(); if (v) return v; } catch {} if (Date.now() - t0 > ms) return null; await sleep(150); } };
+await waitFor(async () => (await fetch('http://127.0.0.1:' + DEBUG + '/json/version')).ok);
+const target = await (await fetch('http://127.0.0.1:' + DEBUG + '/json/new?about:blank', { method: 'PUT' })).json();
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((res, rej) => { ws.addEventListener('open', res, { once: true }); ws.addEventListener('error', rej, { once: true }); });
+let id = 0; const pending = new Map(); const handlers = new Map();
+const errors = [];
+ws.addEventListener('message', (ev) => { const m = JSON.parse(ev.data); if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.reject(new Error(m.error.message)) : p.resolve(m.result); } else if (m.method) (handlers.get(m.method) || []).forEach((f) => f(m.params)); });
+const send = (method, params = {}) => { const n = ++id; ws.send(JSON.stringify({ id: n, method, params })); return new Promise((resolve, reject) => pending.set(n, { resolve, reject })); };
+const on = (m, f) => { if (!handlers.has(m)) handlers.set(m, []); handlers.get(m).push(f); };
+const evaluate = async (e) => (await send('Runtime.evaluate', { expression: e, returnByValue: true })).result.value;
+on('Runtime.consoleAPICalled', (p) => { if (p.type === 'error') errors.push(p.args.map((a) => a.value || a.description).join(' ')); });
+on('Runtime.exceptionThrown', (p) => errors.push((p.exceptionDetails.exception && p.exceptionDetails.exception.description) || p.exceptionDetails.text));
+await send('Page.enable'); await send('Runtime.enable');
+await send('Page.navigate', { url: 'file://' + process.argv[2] + '/index.html#/overview' });
+await sleep(1800);
+const out = await evaluate('JSON.stringify({ h1: (document.querySelector("h1")||{}).innerText, rows: document.querySelectorAll("[data-testid=txn-row]").length, badge: (() => { const b = document.querySelector("[data-testid=sample-badge]"); return b ? !b.hidden : null; })(), booted: (document.getElementById("app")||{}).getAttribute ? document.getElementById("app").getAttribute("data-booted") : null })');
+console.log('file:// load:', out);
+console.log('console errors:', errors.length, errors.slice(0, 3));
+chrome.kill('SIGKILL');
+process.exit(0);

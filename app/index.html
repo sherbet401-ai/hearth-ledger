@@ -1,62 +1,151 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hearth Ledger — a calm monthly budget for one household</title>
-<meta name="description" content="Hearth Ledger keeps a household's month in one place: income and spending, category budgets, savings goals, recurring bills. It runs entirely in your browser and keeps your figures on this device.">
-<meta name="color-scheme" content="light">
-<link rel="stylesheet" href="styles.css">
-<script type="module" src="js/app.js"></script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ruled — a household ledger you keep at home</title>
+<meta name="description" content="Ruled is a small household budget ledger: log money in and out, set a monthly budget per category, fill savings goals and keep an eye on the bills. It runs offline in your browser and your data never leaves the device." />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#17614e" />
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/layout.css" />
+<link rel="stylesheet" href="css/components.css" />
+<!--
+  Data layer, then the feature modules, then the shell. All classic scripts:
+  no build step, no imports, nothing fetched from another origin. Load order
+  matters: sample-data.js carries the shared AHB.core helpers that goals.js and
+  bills.js read, and the shell boots last so it can see which modules arrived.
+  A module that is missing or fails to load is skipped, and the shell keeps
+  rendering that part with its own built-in renderer.
+-->
+<script src="js/store.js" defer onerror="window.RuledApp&&RuledApp.noteMissing('js/store.js')"></script>
+<script src="js/categories.js" defer onerror="window.RuledApp&&RuledApp.noteMissing('js/categories.js')"></script>
+<script src="js/transactions.js" defer onerror="window.RuledApp&&RuledApp.noteMissing('js/transactions.js')"></script>
+<script src="js/sample-data.js" defer onerror="window.RuledApp&&RuledApp.noteMissing('js/sample-data.js')"></script>
+<script src="js/goals.js" defer onerror="window.RuledApp&&RuledApp.noteMissing('js/goals.js')"></script>
+<script src="js/bills.js" defer onerror="window.RuledApp&&RuledApp.noteMissing('js/bills.js')"></script>
+<script src="js/budgets.js" defer onerror="window.RuledApp&&RuledApp.noteMissing('js/budgets.js')"></script>
+<script src="js/charts.js" defer onerror="window.RuledApp&&RuledApp.noteMissing('js/charts.js')"></script>
+<script src="js/overview.js" defer onerror="window.RuledApp&&RuledApp.noteMissing('js/overview.js')"></script>
+<script src="js/app.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#view">Skip to the ledger</a>
-<div class="shell">
-  <header class="rail" id="rail">
-    <div class="brand">
-      <span class="mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" width="32" height="32" role="presentation">
-          <path d="M6 27V13.5L16 5l10 8.5V27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
-          <path d="M12 27v-8h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
-          <circle cx="16" cy="13" r="2" fill="currentColor"></circle>
-        </svg>
-      </span>
-      <span class="brand-text">
-        <strong>Hearth Ledger</strong>
-        <small>one household, one honest month</small>
-      </span>
-    </div>
+<a class="skip-link" href="#main">Skip to the ledger</a>
 
-    <div class="month-picker" role="group" aria-label="Month shown">
-      <button type="button" class="ghost" id="prev-month" aria-label="Previous month">&#8249;</button>
-      <div class="month-label">
-        <span id="month-name">—</span>
-        <small id="month-sub">—</small>
+<div class="boot" id="boot" aria-hidden="true">
+  <div class="boot-rail"></div>
+  <div class="boot-main">
+    <div class="boot-line boot-line--wide"></div>
+    <div class="boot-line"></div>
+    <div class="boot-cards"><div class="boot-card"></div><div class="boot-card"></div><div class="boot-card"></div><div class="boot-card"></div></div>
+    <div class="boot-block"></div>
+  </div>
+</div>
+
+<div class="app" id="app" data-booted="false">
+  <header class="topbar" role="banner">
+    <a class="wordmark" href="#/overview" aria-label="Ruled, household ledger — go to the overview">
+      <svg class="wordmark-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="1" y="2" width="2.6" height="20" rx="1.3" fill="#b3423a" />
+        <rect x="7" y="4" width="15" height="1.7" rx=".85" fill="#1b2a24" opacity=".82" />
+        <rect x="7" y="10.2" width="11" height="1.7" rx=".85" fill="#1b2a24" opacity=".55" />
+        <rect x="7" y="16.4" width="13" height="1.7" rx=".85" fill="#1b2a24" opacity=".35" />
+      </svg>
+      <span class="wordmark-text">Ruled</span>
+      <span class="wordmark-sub">household ledger</span>
+    </a>
+
+    <div class="topbar-tools">
+      <span class="badge badge--sample" data-testid="sample-badge" hidden>Sample data</span>
+      <div class="month" role="group" aria-label="Budget month">
+        <button class="icon-btn" type="button" data-month-step="-1" aria-label="Previous month">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <output class="month-label" id="month-label" aria-live="polite">—</output>
+        <button class="icon-btn" type="button" data-month-step="1" aria-label="Next month">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="month-reset" type="button" data-month-reset hidden>This month</button>
       </div>
-      <button type="button" class="ghost" id="next-month" aria-label="Next month">&#8250;</button>
+      <button class="btn btn-primary add-btn" type="button" data-action="add-transaction" data-testid="btn-add-transaction" aria-label="Add an entry">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+        <span class="add-btn-label">Add entry</span>
+      </button>
     </div>
-
-    <nav class="nav" aria-label="Sections">
-      <a href="#/overview" data-nav="overview"><span class="nav-dot" aria-hidden="true"></span>Overview</a>
-      <a href="#/transactions" data-nav="transactions"><span class="nav-dot" aria-hidden="true"></span>Transactions</a>
-      <a href="#/budgets" data-nav="budgets"><span class="nav-dot" aria-hidden="true"></span>Budgets</a>
-      <a href="#/goals" data-nav="goals"><span class="nav-dot" aria-hidden="true"></span>Goals</a>
-      <a href="#/bills" data-nav="bills"><span class="nav-dot" aria-hidden="true"></span>Bills</a>
-      <a href="#/data" data-nav="data"><span class="nav-dot" aria-hidden="true"></span>Data</a>
-    </nav>
-
-    <p class="rail-foot" id="storage-note">Saved on this device only.</p>
   </header>
 
-  <main id="view" tabindex="-1">
-    <noscript>
-      <section class="card">
-        <h1>Hearth Ledger needs JavaScript</h1>
-        <p>This ledger reads and writes its figures in your browser so they never leave your device. Turn JavaScript on for this page and reload.</p>
-      </section>
-    </noscript>
+  <div class="sample-slot" data-mount="sample-banner" data-sample-banner data-testid="sample-banner"></div>
+
+  <nav class="nav" aria-label="Sections" id="nav">
+    <ul class="nav-list">
+      <li><a class="nav-link" href="#/overview" data-route="overview" data-testid="tab-overview"><svg class="nav-icon" data-testid="nav-overview" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>Overview</span></a></li>
+      <li><a class="nav-link" href="#/transactions" data-route="transactions" data-testid="tab-transactions"><svg class="nav-icon" data-testid="nav-transactions" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5h16M4 12h16M4 17.5h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Transactions</span></a></li>
+      <li><a class="nav-link" href="#/budgets" data-route="budgets" data-testid="tab-budgets"><svg class="nav-icon" data-testid="nav-budgets" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 17 16 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/></svg><span>Budgets</span></a></li>
+      <li><a class="nav-link" href="#/goals" data-route="goals" data-testid="tab-goals"><svg class="nav-icon" data-testid="nav-goals" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r=".9" fill="currentColor"/></svg><span>Goals</span></a></li>
+      <li><a class="nav-link" href="#/bills" data-route="bills" data-testid="tab-bills"><svg class="nav-icon" data-testid="nav-bills" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 10h16M8.5 3v4M15.5 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Bills</span></a></li>
+      <li><a class="nav-link" href="#/data" data-route="data" data-testid="tab-data"><svg class="nav-icon" data-testid="nav-data" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="6.5" rx="7" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 6.5v11c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8v-11" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 12c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Data</span></a></li>
+    </ul>
+    <p class="nav-foot">Your ledger stays on this device. Ruled works offline and sends nothing anywhere.</p>
+  </nav>
+
+  <main class="main" id="main" tabindex="-1">
+    <div class="view-loading" id="view-loading" hidden>
+      <div class="skeleton skeleton--title"></div>
+      <div class="skeleton skeleton--block"></div>
+    </div>
   </main>
+
+  <noscript>
+    <p class="noscript">Ruled needs JavaScript to keep your ledger. Turn it on for this page and reload.</p>
+  </noscript>
 </div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog class="dialog" id="txn-dialog" aria-labelledby="txn-dialog-title">
+  <form class="dialog-form" id="txn-form" data-testid="form-transaction" novalidate>
+    <header class="dialog-head">
+      <h2 id="txn-dialog-title">New entry</h2>
+      <button class="icon-btn" type="button" data-dialog-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <input type="hidden" name="id" />
+    <div class="field-row">
+      <label class="field">
+        <span class="field-label">Kind</span>
+        <select name="type" class="input">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">Amount</span>
+        <input name="amount" class="input" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" required />
+      </label>
+    </div>
+    <div class="field-row">
+      <label class="field">
+        <span class="field-label">Category</span>
+        <select name="category" class="input"></select>
+      </label>
+      <label class="field">
+        <span class="field-label">Date</span>
+        <input name="date" class="input" type="date" required />
+      </label>
+    </div>
+    <label class="field">
+      <span class="field-label">Note <span class="field-hint">optional</span></span>
+      <input name="note" class="input" type="text" maxlength="80" placeholder="Corner shop, weekly shop, bus fare" />
+    </label>
+    <p class="form-error" data-form-error role="alert" hidden></p>
+    <footer class="dialog-foot">
+      <button class="btn btn-ghost" type="button" data-dialog-close>Cancel</button>
+      <button class="btn btn-primary" type="submit" data-testid="btn-save-transaction">Save entry</button>
+    </footer>
+  </form>
+</dialog>
+
+<div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="false"></div>
+
 </body>
 </html>

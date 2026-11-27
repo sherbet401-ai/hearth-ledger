@@ -1,0 +1,242 @@
+{
+  "app": "ledger-budget",
+  "schemaVersion": 1,
+  "exportedAt": "2026-11-21T08:15:00.000Z",
+  "currency": "USD",
+  "sample": false,
+  "categories": [
+    {
+      "id": "cat_fx_uncat_expense",
+      "name": "Uncategorized",
+      "kind": "expense",
+      "color": "#9ca3af",
+      "archived": false,
+      "system": true,
+      "order": 0,
+      "createdAt": "2026-09-01T09:00:00.000Z",
+      "updatedAt": "2026-09-01T09:00:00.000Z"
+    },
+    {
+      "id": "cat_fx_uncat_income",
+      "name": "Uncategorized",
+      "kind": "income",
+      "color": "#9ca3af",
+      "archived": false,
+      "system": true,
+      "order": 1,
+      "createdAt": "2026-09-01T09:00:00.000Z",
+      "updatedAt": "2026-09-01T09:00:00.000Z"
+    },
+    {
+      "id": "cat_fx_housing",
+      "name": "Housing",
+      "kind": "expense",
+      "color": "#7c5cff",
+      "archived": false,
+      "system": false,
+      "order": 2,
+      "createdAt": "2026-09-01T09:00:00.000Z",
+      "updatedAt": "2026-09-01T09:00:00.000Z"
+    },
+    {
+      "id": "cat_fx_groceries",
+      "name": "Groceries",
+      "kind": "expense",
+      "color": "#2f9e8f",
+      "archived": false,
+      "system": false,
+      "order": 3,
+      "createdAt": "2026-09-01T09:00:00.000Z",
+      "updatedAt": "2026-09-01T09:00:00.000Z"
+    },
+    {
+      "id": "cat_fx_utilities",
+      "name": "Utilities",
+      "kind": "expense",
+      "color": "#3b7dd8",
+      "archived": false,
+      "system": false,
+      "order": 4,
+      "createdAt": "2026-09-01T09:00:00.000Z",
+      "updatedAt": "2026-09-01T09:00:00.000Z"
+    },
+    {
+      "id": "cat_fx_transport",
+      "name": "Transport",
+      "kind": "expense",
+      "color": "#5b6ba8",
+      "archived": false,
+      "system": false,
+      "order": 5,
+      "createdAt": "2026-09-01T09:00:00.000Z",
+      "updatedAt": "2026-09-01T09:00:00.000Z"
+    },
+    {
+      "id": "cat_fx_eating",
+      "name": "Eating out",
+      "kind": "expense",
+      "color": "#d97757",
+      "archived": false,
+      "system": false,
+      "order": 6,
+      "createdAt": "2026-09-01T09:00:00.000Z",
+      "updatedAt": "2026-09-01T09:00:00.000Z"
+    },
+    {
+      "id": "cat_fx_salary",
+      "name": "Salary",
+      "kind": "income",
+      "color": "#2f9e8f",
+      "archived": false,
+      "system": false,
+      "order": 7,
+      "createdAt": "2026-09-01T09:00:00.000Z",
+      "updatedAt": "2026-09-01T09:00:00.000Z"
+    },
+    {
+      "id": "cat_fx_freelance",
+      "name": "Freelance",
+      "kind": "income",
+      "color": "#4a8f5d",
+      "archived": false,
+      "system": false,
+      "order": 8,
+      "createdAt": "2026-09-01T09:00:00.000Z",
+      "updatedAt": "2026-09-01T09:00:00.000Z"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "tx_fx_001",
+      "date": "2026-10-01",
+      "amountCents": 185000,
+      "kind": "expense",
+      "categoryId": "cat_fx_housing",
+      "payee": "Riverside Property",
+      "note": "October rent",
+      "createdAt": "2026-09-01T09:01:00.000Z",
+      "updatedAt": "2026-09-01T09:01:00.000Z"
+    },
+    {
+      "id": "tx_fx_002",
+      "date": "2026-10-05",
+      "amountCents": 9425,
+      "kind": "expense",
+      "categoryId": "cat_fx_groceries",
+      "payee": "Market Street Co-op",
+      "note": "First shop of the month",
+      "createdAt": "2026-09-01T09:02:00.000Z",
+      "updatedAt": "2026-09-01T09:02:00.000Z"
+    },
+    {
+      "id": "tx_fx_003",
+      "date": "2026-10-12",
+      "amountCents": 14230,
+      "kind": "expense",
+      "categoryId": "cat_fx_groceries",
+      "payee": "Market Street Co-op",
+      "note": "Top-up shop",
+      "createdAt": "2026-09-01T09:03:00.000Z",
+      "updatedAt": "2026-09-01T09:03:00.000Z"
+    },
+    {
+      "id": "tx_fx_004",
+      "date": "2026-10-15",
+      "amountCents": 6120,
+      "kind": "expense",
+      "categoryId": "cat_fx_utilities",
+      "payee": "Northgrid Power",
+      "note": "Electricity",
+      "createdAt": "2026-09-01T09:04:00.000Z",
+      "updatedAt": "2026-09-01T09:04:00.000Z"
+    },
+    {
+      "id": "tx_fx_005",
+      "date": "2026-10-18",
+      "amountCents": 4750,
+      "kind": "expense",
+      "categoryId": "cat_fx_transport",
+      "payee": "City Transit",
+      "note": "Monthly travel card",
+      "createdAt": "2026-09-01T09:05:00.000Z",
+      "updatedAt": "2026-09-01T09:05:00.000Z"
+    },
+    {
+      "id": "tx_fx_006",
+      "date": "2026-10-24",
+      "amountCents": 3890,
+      "kind": "expense",
+      "categoryId": "cat_fx_eating",
+      "payee": "Noodle House",
+      "note": "Takeaway",
+      "createdAt": "2026-09-01T09:06:00.000Z",
+      "updatedAt": "2026-09-01T09:06:00.000Z"
+    },
+    {
+      "id": "tx_fx_007",
+      "date": "2026-10-31",
+      "amountCents": 312000,
+      "kind": "income",
+      "categoryId": "cat_fx_salary",
+      "payee": "Harbour Analytics",
+      "note": "October salary",
+      "createdAt": "2026-09-01T09:07:00.000Z",
+      "updatedAt": "2026-09-01T09:07:00.000Z"
+    },
+    {
+      "id": "tx_fx_008",
+      "date": "2026-11-01",
+      "amountCents": 185000,
+      "kind": "expense",
+      "categoryId": "cat_fx_housing",
+      "payee": "Riverside Property",
+      "note": "November rent",
+      "createdAt": "2026-09-01T09:08:00.000Z",
+      "updatedAt": "2026-09-01T09:08:00.000Z"
+    },
+    {
+      "id": "tx_fx_009",
+      "date": "2026-11-04",
+      "amountCents": 10180,
+      "kind": "expense",
+      "categoryId": "cat_fx_groceries",
+      "payee": "Market Street Co-op",
+      "note": "First shop of the month",
+      "createdAt": "2026-09-01T09:09:00.000Z",
+      "updatedAt": "2026-09-01T09:09:00.000Z"
+    },
+    {
+      "id": "tx_fx_010",
+      "date": "2026-11-09",
+      "amountCents": 5340,
+      "kind": "expense",
+      "categoryId": "cat_fx_utilities",
+      "payee": "Northgrid Power",
+      "note": "Electricity",
+      "createdAt": "2026-09-01T09:010:00.000Z",
+      "updatedAt": "2026-09-01T09:010:00.000Z"
+    },
+    {
+      "id": "tx_fx_011",
+      "date": "2026-11-14",
+      "amountCents": 4750,
+      "kind": "expense",
+      "categoryId": "cat_fx_transport",
+      "payee": "City Transit",
+      "note": "Monthly travel card",
+      "createdAt": "2026-09-01T09:011:00.000Z",
+      "updatedAt": "2026-09-01T09:011:00.000Z"
+    },
+    {
+      "id": "tx_fx_012",
+      "date": "2026-11-20",
+      "amountCents": 48000,
+      "kind": "income",
+      "categoryId": "cat_fx_freelance",
+      "payee": "Lantern Studio",
+      "note": "Design retainer",
+      "createdAt": "2026-09-01T09:012:00.000Z",
+      "updatedAt": "2026-09-01T09:012:00.000Z"
+    }
+  ]
+}
