@@ -1,16 +1,23 @@
 #!/usr/bin/env node
 // guard-scan.mjs — the entry's own secret, wallet and network hygiene scan.
 //
-// Run from the repository root:  node scripts/guard-scan.mjs [--json] [--root <dir>]
+// Run from the repository root:  node scripts/guard-scan.mjs [--json] [--root <dir>] [--tracked]
 //
 // It fails (exit 1) on a committed secret, a Solana keypair file, an environment
-// file, a wallet-extension call in app/, or an origin outside app/. Nothing here
-// reads the network or writes a file: it only reads the repository.
+// file, a wallet-extension call in app/, an origin outside app/, or a run-scratch
+// path in the tree that would be committed. Nothing here reads the network or
+// writes a file: it only reads the repository.
+//
+// --tracked scans exactly the files a commit here would carry (git ls-files plus
+// untracked files git does not ignore), which is the tree the entry submits. Run it
+// that way on the final commit: a plain walk also sees .scratch/ and out/, and
+// those must never reach the commit.
 
+import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
-const SKIP_DIRS = new Set(['.git', 'node_modules', 'out', 'dist', 'coverage', '.next', '.cache']);
+const SKIP_DIRS = new Set(['.git', 'node_modules', 'out', 'out2', 'dist', 'coverage', '.next', '.cache', '.scratch', '.kitdl']);
 const TEXT_EXT = /\.(html|css|js|mjs|cjs|ts|json|md|txt|yml|yaml|svg|map)$/i;
 
 // A credential this repository must never carry. Each pattern is the shape the
@@ -47,6 +54,12 @@ const args = process.argv.slice(2);
 const jsonOut = args.includes('--json');
 const rootAt = args.indexOf('--root');
 const root = rootAt === -1 ? process.cwd() : args[rootAt + 1];
+const trackedOnly = args.includes('--tracked');
+
+// Kit downloads, unpacked kit copies and run outputs live beside the entry, never
+// in it: a commit that carries one of these ships tens of megabytes of scratch
+// (and a second copy of vendor/makefun-frontend.ts) with the entry.
+const SCRATCH_PREFIX = /^(?:\.scratch|\.kitdl|out|out2|dist|coverage)\//;
 
 function walk(dir, files = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
@@ -67,11 +80,30 @@ function lineOf(text, index) {
 
 const findings = [];
 const scanned = [];
-const files = walk(root);
+const trackedFiles = () => {
+  const listed = execFileSync('git', ['ls-files', '-z', '-co', '--exclude-standard'], { cwd: root, encoding: 'utf8' });
+  const out = [];
+  for (const path of listed.split('\0')) {
+    if (!path) continue;
+    const full = join(root, path);
+    try {
+      if (statSync(full).isFile()) out.push(full);
+    } catch {
+      // A deleted-but-staged path is not part of the committed tree.
+    }
+  }
+  return out;
+};
+
+const files = trackedOnly ? trackedFiles() : walk(root);
 
 for (const full of files) {
   const rel = relative(root, full).split(sep).join('/');
   const inApp = rel === 'app' || rel.startsWith('app/');
+
+  if (trackedOnly && SCRATCH_PREFIX.test(rel)) {
+    findings.push({ rule: 'scratch-path', path: rel, detail: 'a run-scratch path is in the tree that would be committed; keep kit downloads and run outputs outside the repository' });
+  }
   const base = rel.split('/').pop();
   let buf;
   try {
